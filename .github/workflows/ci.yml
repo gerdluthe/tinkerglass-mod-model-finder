@@ -1,20 +1,40 @@
-name: Build and release
+# Builds a ZIP for testing on your own goggles. It publishes and announces nothing.
+name: Build
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
-  pull_request:
+    branches: [main, master]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
-    if: github.ref_type != 'tag'
-    uses: tinkerglass-org/tinkerglass/.github/workflows/mod-build.yaml@965db8e0f1bdfcf77db052e134f747b8fa7cbd3c
-  release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    uses: tinkerglass-org/tinkerglass/.github/workflows/mod-release.yml@965db8e0f1bdfcf77db052e134f747b8fa7cbd3c
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: mod
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: tinkerglass-org/tinkerglass
+          ref: 965db8e0f1bdfcf77db052e134f747b8fa7cbd3c
+          path: platform
+          persist-credentials: false
+      - name: Test
+        working-directory: mod
+        run: mkdir -p test/build && gcc -std=gnu11 -Wall -Wextra -Werror test/test.c -o test/build/t -lm && test/build/t test/build && rm -r test/build
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 12.23.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+        working-directory: platform
+      - run: pnpm tg dev pack --dir=../mod
+        working-directory: platform
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-finder
+          path: platform/out/tinkerglass-mod*.zip
+          if-no-files-found: error
