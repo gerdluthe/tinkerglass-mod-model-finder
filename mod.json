@@ -1,0 +1,34 @@
+{
+  "$schema": "https://tinkerglass.org/contract/mod.schema.json",
+  "schema": 3,
+  "sdk": "^1.0.0",
+  "id": "model_finder",
+  "name": "Model Finder",
+  "version": "0.1.0",
+  "summary": "Keeps the model's last GPS position and shows it as a QR code for your phone.",
+  "description": "Reads latitude and longitude from the flight controller's OSD (Betaflight, Rotorflight, INAV) and saves the last position of the ten latest flights on the goggles. After a loss, open Model Finder and scan the QR code with your phone, or read the coordinates. Needs a GPS on the model and the latitude and longitude elements (or the plus code) in the OSD layout.",
+  "authors": [{ "name": "Gerd Eichstaedt" }],
+  "license": "AGPL-3.0-or-later",
+  "platforms": { "zv902": "1.0.1600" },
+  "requires": { "core.display": "^1.0.0" },
+  "maturity": "alpha",
+  "default": false,
+  "capabilities": [
+    "reads the flight controller's OSD text (it does not change it)",
+    "saves the last GPS positions of ten flights on the goggles",
+    "shows a card with a QR code and takes the buttons while it is open"
+  ],
+  "build": {
+    "preload": { "src": ["src/hook.c"], "libs": ["dl"] },
+    "bins": { "model_finder": { "src": ["src/app.c", "src/qrcodegen.c"], "libs": ["m"], "use": ["ui"] } }
+  },
+  "menu": [
+    { "label": "Model Finder", "subtitle": "Last GPS position as a QR code", "run": "model_finder", "priority": 210, "kind": "app", "page_label": "Open" }
+  ],
+  "config": {
+    "language": { "type": "enum", "label": "Language", "default": "Deutsch", "options": ["Deutsch", "English"], "live": true },
+    "maps": { "type": "enum", "label": "QR code opens", "default": "Google Maps", "options": ["Google Maps", "Apple Maps", "OpenStreetMap", "Geo link"], "live": true }
+  },
+  "home": { "glyph": "signal", "idle": "Not loaded", "hint": "Needs GPS in the OSD" },
+  "page": { "status": true }
+}

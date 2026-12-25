@@ -1,0 +1,8 @@
+Model Finder is licensed under AGPL-3.0-or-later (LICENSE).
+
+- The use of DisplayPortProcess and the message layout follow evan-zubov's HUD mod
+  (https://github.com/evan-zubov/tinkerglass-mod-hud, AGPL-3.0-or-later).
+- src/qrcodegen.c and src/qrcodegen.h: QR Code generator library, Copyright (c) Project Nayuki,
+  MIT License (text in the files).
+
+Not affiliated with, authorized, or endorsed by DJI.
