@@ -1,13 +1,17 @@
-# Builds a ZIP for testing on your own goggles. It publishes and announces nothing.
-name: Build
+# Push to main: builds a ZIP for testing (Actions > run > Artifacts), publishes nothing.
+# Tag v<version of mod.json>: builds the ZIP, publishes it under Releases and announces it to the
+# tinkerglass catalog.
+name: Build and release
 on:
   push:
     branches: [main, master]
+    tags: ["v*"]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -38,3 +42,10 @@ jobs:
           name: model-finder
           path: platform/out/tinkerglass-mod*.zip
           if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    uses: tinkerglass-org/tinkerglass/.github/workflows/mod-release.yml@965db8e0f1bdfcf77db052e134f747b8fa7cbd3c
